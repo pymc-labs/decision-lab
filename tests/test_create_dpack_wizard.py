@@ -13,7 +13,6 @@ from dlab.create_dpack_wizard import (
     ModelScreen,
     PermissionsScreen,
     SkeletonsScreen,
-    SkillSearchScreen,
     SummaryScreen,
 )
 
@@ -108,33 +107,6 @@ class TestNavigation:
             await pilot.pause(delay=PAUSE)
             assert app.screen.query_one("#name-input").value == "my-dpack"
             assert app.screen.query_one("#desc-input").value == "My description"
-
-
-class TestSkipSkillsScreen:
-    """Test that skills screen is skipped when skills unchecked."""
-
-    @pytest.mark.asyncio
-    async def test_skills_unchecked_skips_to_summary(self, tmp_path: Path) -> None:
-        app = CreateDpackApp(str(tmp_path))
-        async with app.run_test(size=(120, 80)) as pilot:
-            await pilot.pause(delay=PAUSE)
-            app.screen.query_one("#name-input").value = "test"
-            await pilot.click("#next-btn")  # -> Container
-            await pilot.pause(delay=PAUSE)
-            await pilot.click("#next-btn")  # -> Features
-            await pilot.pause(delay=PAUSE)
-            await pilot.click("#next-btn")  # -> Model
-            await pilot.pause(delay=PAUSE)
-            await pilot.click("#next-btn")  # -> Permissions
-            await pilot.pause(delay=PAUSE)
-            await pilot.click("#next-btn")  # -> Skeletons
-            await pilot.pause(delay=PAUSE)
-            assert isinstance(app.screen, SkeletonsScreen)
-
-            app.screen.query_one("#skel-skills", Checkbox).value = False
-            await pilot.click("#next-btn")
-            await pilot.pause(delay=PAUSE)
-            assert isinstance(app.screen, SummaryScreen)
 
 
 class TestDpackCheckbox:

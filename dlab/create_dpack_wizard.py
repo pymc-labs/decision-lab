@@ -58,7 +58,6 @@ from dlab.create_dpack import (
     HIGH_IMPACT_PERMISSION_COUNT,
     KNOWN_BASE_IMAGES,
     PACKAGE_MANAGER_BASE_IMAGES,
-    ask_skills,
     filter_models,
     generate_dpack,
     get_model_list,
@@ -145,7 +144,7 @@ class BasicsScreen(Screen):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="basics-container"):
-            yield Label("[b]Step 1 of 8[/b] — Basics", classes="field-label")
+            yield Label("[b]Step 1 of 7[/b] — Basics", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
             yield Label("decision-pack name", classes="field-label")
             yield Label("Alphanumeric, hyphens, underscores", classes="field-hint")
@@ -287,7 +286,7 @@ class ContainerScreen(Screen):
 
     def compose(self) -> ComposeResult:
         with FormScroll(id="container-container"):
-            yield Label("[b]Step 2 of 8[/b] — Container Setup", classes="field-label")
+            yield Label("[b]Step 2 of 7[/b] — Container Setup", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
 
             yield Label("[b]Package Manager[/b]", classes="field-label")
@@ -396,7 +395,7 @@ class ContainerScreen(Screen):
 # ---------------------------------------------------------------------------
 
 class FeaturesScreen(Screen):
-    """Configure additional features: dhub, python lib, modal, requires_data."""
+    """Configure additional features: python lib, modal, requires_data."""
 
     BINDINGS = [Binding("escape", "go_back", "Back")]
 
@@ -435,20 +434,10 @@ class FeaturesScreen(Screen):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="features-container"):
-            yield Label("[b]Step 3 of 8[/b] — Additional Features", classes="field-label")
+            yield Label("[b]Step 3 of 7[/b] — Additional Features", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
 
             with Vertical(classes="cb-group"):
-                yield DpackCheckbox(
-                    "Decision Hub integration",
-                    value=True,
-                    id="dhub-cb",
-                )
-                yield Label(
-                    "The agent can dynamically search hub.decision.ai for skills "
-                    "and install them at runtime. Adds dhub-cli to container dependencies.",
-                    classes="cb-desc",
-                )
                 yield DpackCheckbox(
                     "Python library — create a {name}_lib/ package in docker/",
                     value=False,
@@ -492,8 +481,6 @@ class FeaturesScreen(Screen):
 
     def on_mount(self) -> None:
         state: dict[str, Any] = self.app.wizard_state
-        if state.get("dhub_integration") is not None:
-            self.query_one("#dhub-cb", Checkbox).value = state["dhub_integration"]
         if state.get("python_lib") is not None:
             self.query_one("#python-lib-cb", Checkbox).value = state["python_lib"]
         if state.get("modal_integration") is not None:
@@ -502,7 +489,7 @@ class FeaturesScreen(Screen):
             self.query_one("#requires-data-cb", Checkbox).value = state["requires_data"]
         if state.get("requires_prompt") is not None:
             self.query_one("#requires-prompt-cb", Checkbox).value = state["requires_prompt"]
-        self.query_one("#dhub-cb", Checkbox).focus()
+        self.query_one("#python-lib-cb", Checkbox).focus()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "back-btn":
@@ -513,8 +500,6 @@ class FeaturesScreen(Screen):
 
         state: dict[str, Any] = self.app.wizard_state
         name: str = state.get("name", "dpack")
-
-        state["dhub_integration"] = self.query_one("#dhub-cb", Checkbox).value
 
         python_lib: bool = self.query_one("#python-lib-cb", Checkbox).value
         state["python_lib"] = python_lib
@@ -575,7 +560,7 @@ class ModelScreen(Screen):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="model-container"):
-            yield Label("[b]Step 4 of 8[/b] — Default Model", classes="field-label")
+            yield Label("[b]Step 4 of 7[/b] — Default Model", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
             yield Label("Type to filter, or enter a custom model name", classes="field-hint")
             yield Input(id="model-input", placeholder="opencode/big-pickle")
@@ -705,7 +690,7 @@ class PermissionsScreen(Screen):
 
     def compose(self) -> ComposeResult:
         with FormScroll(id="perms-container"):
-            yield Label("[b]Step 5 of 8[/b] — Permissions", classes="field-label")
+            yield Label("[b]Step 5 of 7[/b] — Permissions", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
             yield Label(
                 "These permissions are written to opencode.json and apply project-wide. "
@@ -811,7 +796,7 @@ class SkeletonsScreen(Screen):
 
     def compose(self) -> ComposeResult:
         with FormScroll(id="skeletons-container"):
-            yield Label("[b]Step 6 of 8[/b] — Directory Skeletons", classes="field-label")
+            yield Label("[b]Step 6 of 7[/b] — Directory Skeletons", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
             yield Label(
                 "Scaffold opencode directories with example files. "
@@ -883,12 +868,6 @@ class SkeletonsScreen(Screen):
                 "Required by Modal integration (includes run-on-modal tool)."
             )
 
-        # Decision Hub integration requires skills
-        if state.get("dhub_integration"):
-            skills_cb: Checkbox = self.query_one("#skel-skills", Checkbox)
-            skills_cb.value = True
-            skills_cb.disabled = True
-
         self.query_one("#skel-skills", Checkbox).focus()
 
     def on_checkbox_changed(self, event: Checkbox.Changed) -> None:
@@ -910,211 +889,14 @@ class SkeletonsScreen(Screen):
             "parallel_agents": self.query_one("#skel-parallel", Checkbox).value,
         }
 
-        # Skip skill search if skills not selected
-        if self.app.wizard_state["skeletons"]["skills"]:
-            self.app.push_screen(SkillSearchScreen())
-        else:
-            self.app.push_screen(SummaryScreen())
+        self.app.push_screen(SummaryScreen())
 
     def action_go_back(self) -> None:
         self.app.pop_screen()
 
 
 # ---------------------------------------------------------------------------
-# Screen 6: Skill search (Decision Hub)
-# ---------------------------------------------------------------------------
-
-class SkillSearchScreen(Screen):
-    """Search and select skills from Decision Hub.
-
-    Two search mechanisms feed into the same results list:
-    - Keyword search (Enter in the input) — via /v1/skills
-    - Natural-language "ask" (automatic on mount from description) — via /v1/ask
-    """
-
-    BINDINGS = [Binding("escape", "go_back", "Back")]
-
-    CSS = """
-    SkillSearchScreen {
-        align: left bottom;
-    }
-    #skill-container {
-        width: 66%;
-        height: auto;
-        max-height: 80%;
-        padding: 1 2;
-    }
-    .field-label {
-        margin-top: 1;
-    }
-    .field-hint {
-        color: $text-muted;
-        text-style: italic;
-        text-wrap: wrap;
-        width: 1fr;
-    }
-    #skill-results {
-        height: auto;
-        max-height: 14;
-        display: none;
-    }
-    #selected-skills {
-        height: auto;
-        max-height: 6;
-        display: none;
-    }
-    .nav-bar {
-        margin-top: 1;
-        height: 1;
-        align: right middle;
-    }
-    .status-label {
-        color: $text-muted;
-        margin-top: 0;
-    }
-    """
-
-    def __init__(self) -> None:
-        super().__init__()
-        self._results: list[dict[str, Any]] = []
-        self._selected: list[dict[str, Any]] = []
-
-    def compose(self) -> ComposeResult:
-        with FormScroll(id="skill-container"):
-            yield Label("[b]Step 7 of 8[/b] — Decision Hub Skills", classes="field-label")
-            yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
-            yield Label(
-                "Search for skills to include in your decision-pack. "
-                "Describe what you need and press Enter. "
-                "You can skip this step.",
-                classes="field-hint",
-            )
-            yield Label("")
-            yield Input(id="skill-search-input", placeholder="Describe what skills you need...")
-            yield Label("", id="search-status", classes="status-label")
-            with Vertical(classes="selection-group"):
-                yield OptionList(id="skill-results")
-                yield Label("Tab to continue", classes="option-hint")
-
-            yield Label("Selected skills:", classes="field-label")
-            with Vertical(classes="selection-group"):
-                yield OptionList(id="selected-skills")
-                yield Label("Tab to continue", classes="option-hint")
-
-            with Horizontal(classes="nav-bar nav-swap"):
-                yield Button("Skip →", id="next-btn")
-                yield Button("← Back", id="back-btn")
-
-    def on_mount(self) -> None:
-        state: dict[str, Any] = self.app.wizard_state
-        self._selected = list(state.get("selected_skills", []))
-        self._refresh_selected_display()
-
-        search_input: Input = self.query_one("#skill-search-input", Input)
-
-        # If the user wrote a custom description, use it for
-        # automatic skill recommendations on mount.
-        desc: str = state.get("description", "")
-        name: str = state.get("name", "")
-        auto_desc: str = f"dlab decision-pack: {name}"
-        if desc and desc != auto_desc:
-            search_input.value = desc
-            self._do_search(desc)
-
-        search_input.focus()
-
-    def on_input_submitted(self, event: Input.Submitted) -> None:
-        if event.input.id != "skill-search-input":
-            return
-        query: str = event.value.strip()
-        if not query:
-            return
-        self._do_search(query)
-
-    @work(thread=True)
-    def _do_search(self, query: str) -> None:
-        """Run natural-language skill search via Decision Hub."""
-        status: Label = self.query_one("#search-status", Label)
-        self.app.call_from_thread(status.update, "Searching...")
-
-        try:
-            results: list[dict[str, Any]] = ask_skills(query)
-            self._results = results
-            self.app.call_from_thread(self._display_results, results)
-        except Exception as e:
-            self.app.call_from_thread(status.update, f"[red]Error: {e}[/red]")
-
-    def _display_results(self, results: list[dict[str, Any]]) -> None:
-        status: Label = self.query_one("#search-status", Label)
-        ol: OptionList = self.query_one("#skill-results", OptionList)
-        ol.clear_options()
-
-        if not results:
-            status.update("No results found.")
-            ol.display = False
-            return
-
-        ol.display = True
-        status.update(f"{len(results)} result(s) — select to add")
-        for skill in results:
-            name: str = f"{skill.get('org_slug', '?')}/{skill.get('skill_name', '?')}"
-            reason: str = skill.get("reason", skill.get("description", ""))
-            line: str = f"  {name}  [dim]{reason}[/dim]"
-            ol.add_option(Option(line, id=name))
-
-    def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
-        if event.option_list.id == "skill-results":
-            self._add_skill(event.option.id)
-        elif event.option_list.id == "selected-skills":
-            self._remove_skill(event.option.id)
-
-    def _add_skill(self, skill_id: str | None) -> None:
-        if skill_id is None:
-            return
-        for skill in self._results:
-            key: str = f"{skill.get('org_slug', '')}/{skill.get('skill_name', '')}"
-            if key == skill_id:
-                if not any(s.get("skill_name") == skill.get("skill_name") for s in self._selected):
-                    self._selected.append(skill)
-                    self._refresh_selected_display()
-                return
-
-    def _remove_skill(self, skill_id: str | None) -> None:
-        if skill_id is None:
-            return
-        self._selected = [
-            s for s in self._selected
-            if f"{s.get('org_slug', '')}/{s.get('skill_name', '')}" != skill_id
-        ]
-        self._refresh_selected_display()
-
-    def _refresh_selected_display(self) -> None:
-        ol: OptionList = self.query_one("#selected-skills", OptionList)
-        ol.clear_options()
-        if self._selected:
-            ol.display = True
-            for skill in self._selected:
-                name: str = f"{skill.get('org_slug', '')}/{skill.get('skill_name', '')}"
-                ol.add_option(Option(f"✓ {name}  [dim](click to remove)[/dim]", id=name))
-            self.query_one("#next-btn", Button).label = "Next →"
-        else:
-            ol.display = False
-            self.query_one("#next-btn", Button).label = "Skip →"
-
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "back-btn":
-            self.app.pop_screen()
-            return
-        if event.button.id == "next-btn":
-            self.app.wizard_state["selected_skills"] = self._selected
-            self.app.push_screen(SummaryScreen())
-
-    def action_go_back(self) -> None:
-        self.app.pop_screen()
-
-
-# ---------------------------------------------------------------------------
-# Screen 7: Summary & confirm
+# Screen 6: Summary & confirm
 # ---------------------------------------------------------------------------
 
 class SummaryScreen(Screen):
@@ -1146,9 +928,8 @@ class SummaryScreen(Screen):
     """
 
     def compose(self) -> ComposeResult:
-        step: str = self._step_label()
         with FormScroll(id="summary-container"):
-            yield Label(f"[b]{step}[/b] — Review & Create", classes="field-label")
+            yield Label("[b]Step 7 of 7[/b] — Review & Create", classes="field-label")
             yield Label("Tab / Shift+Tab to navigate  |  Ctrl+Q to quit", classes="field-hint")
             yield Static(id="summary-content")
             yield Label("", id="result-label")
@@ -1158,11 +939,6 @@ class SummaryScreen(Screen):
                 yield Button("Done", id="done-btn", variant="primary")
                 yield Button("Keep Partial", id="keep-btn")
                 yield Button("← Back", id="back-btn")
-
-    def _step_label(self) -> str:
-        skills_enabled: bool = self.app.wizard_state.get("skeletons", {}).get("skills", True)
-        total: int = 8 if skills_enabled else 7
-        return f"Step {total} of {total}"
 
     def on_mount(self) -> None:
         self.query_one("#done-btn", Button).display = False
@@ -1175,7 +951,6 @@ class SummaryScreen(Screen):
         state: dict[str, Any] = self.app.wizard_state
         skeletons: dict[str, bool] = state.get("skeletons", {})
         permissions: dict[str, str] = state.get("permissions", {})
-        selected_skills: list[dict[str, Any]] = state.get("selected_skills", [])
 
         enabled_skels: list[str] = [k for k, v in skeletons.items() if v]
         skel_str: str = ", ".join(enabled_skels) if enabled_skels else "none"
@@ -1184,12 +959,6 @@ class SummaryScreen(Screen):
         denied: list[str] = [k for k, v in permissions.items() if v == "deny"]
         allowed_str: str = ", ".join(allowed) if allowed else "none"
         denied_str: str = ", ".join(denied) if denied else "none"
-
-        skill_names: list[str] = [
-            f"{s.get('org_slug', '')}/{s.get('skill_name', '')}"
-            for s in selected_skills
-        ]
-        skill_str: str = ", ".join(skill_names) if skill_names else "none"
 
         pkg_mgr: str = state.get("package_manager", "pip")
         python_lib_name: str = state.get("python_lib_name", "")
@@ -1220,9 +989,6 @@ class SummaryScreen(Screen):
 
 [b]Skeletons[/b]
   Enabled:      {skel_str}
-
-[b]Hub Skills[/b]
-  Selected:     {skill_str}
 """
         self.query_one("#summary-content", Static).update(summary)
 
@@ -1232,7 +998,6 @@ class SummaryScreen(Screen):
         skeletons: dict[str, bool] = state.get("skeletons", {})
         agent_name: str = state.get("agent_name", "orchestrator")
         pkg_mgr: str = state.get("package_manager", "pip")
-        selected_skills: list[dict[str, Any]] = state.get("selected_skills", [])
 
         # Determine env file name
         env_files: dict[str, str] = {
@@ -1273,10 +1038,6 @@ class SummaryScreen(Screen):
         if skeletons.get("skills"):
             lines.append(f"  opencode/skills/example-skill/SKILL.md")
             lines.append(f"                         Example skill")
-        for skill in selected_skills:
-            sname: str = skill.get("skill_name", "?")
-            lines.append(f"  opencode/skills/{sname}/")
-            lines.append(f"                         Downloaded from Decision Hub")
 
         lines.extend([
             "",

@@ -10,7 +10,7 @@ The easiest way to create a decision-pack is the interactive wizard:
 dlab create-dpack
 ```
 
-This walks through 8 screens covering name, container setup, features, model, permissions, directory skeletons, skill search, and review.
+This walks through 7 screens covering name, container setup, features, model, permissions, directory skeletons, and review.
 
 ## Directory Structure
 
@@ -34,7 +34,7 @@ my-dpack/
       example-tool.ts
       run-on-modal.ts      # Auto-generated if Modal enabled
     skills/                # Optional: Knowledge files
-      dhub-cli/            # Auto-downloaded if Decision Hub enabled
+      example-skill/       # Generated if skills skeleton enabled
     parallel_agents/       # Optional: Parallel agent configs
       example-worker.yaml
 ```
@@ -267,17 +267,6 @@ conda activate myenv
 ```
 
 Alternatively, install dependencies directly into the base conda environment (as the MMM decision-pack does) to avoid this entirely.
-
-## Decision Hub Integration
-
-When enabled, the decision-pack includes `dhub-cli` as a container dependency. This allows the agent to search and install skills from hub.decision.ai at runtime:
-
-```bash
-# Inside the container, the agent can run:
-dhub install pymc-labs/some-skill --agent opencode
-```
-
-The `dhub-cli` skill is also pre-downloaded to `opencode/skills/dhub-cli/` so the agent knows how to use the tool.
 
 ## Modal Integration
 

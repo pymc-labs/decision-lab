@@ -81,7 +81,6 @@ dpack_path = generate_dpack(
         "python_lib": False,
         "python_lib_name": "",          # e.g. "my_dpack_lib"
         "modal_integration": False,
-        "selected_skills": [],          # List of {"org_slug": "...", "skill_name": "..."}
 
         # Overwrite existing directory
         "overwrite_existing": False,
@@ -178,10 +177,6 @@ Auto-generated from the selected model's provider. Uses `get_provider_env_vars(m
 1. Cached provider env vars from models.dev API
 2. Fallback `KNOWN_PROVIDER_ENVS` dict (anthropic, openai, opencode, google, deepseek, etc.)
 
-### Skills from Decision Hub
-
-Pass `selected_skills` as a list of dicts with `org_slug` and `skill_name`. These are downloaded via the Decision Hub API and extracted into `opencode/skills/`.
-
 ## Creation Process
 
 1. Validates decision-pack name (alphanumeric, hyphens, underscores)
@@ -198,6 +193,5 @@ from dlab.create_dpack import (
     get_model_list,          # KNOWN_MODELS + cached API models
     get_provider_env_vars,   # Env vars needed for a model's provider
     fetch_models_from_api,   # Fetch from models.dev (network call)
-    ask_skills,              # Natural-language skill search via Decision Hub
 )
 ```

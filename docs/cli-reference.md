@@ -157,12 +157,11 @@ dlab create-dpack [OUTPUT_DIR]
 
 1. **Basics** — decision-pack name, description
 2. **Container** — package manager (conda/pip/uv/pixi), base Docker image
-3. **Features** — Decision Hub integration, Python library, Modal, requires_data, requires_prompt
+3. **Features** — Python library, Modal, requires_data, requires_prompt
 4. **Model** — default model with live search from models.dev API
 5. **Permissions** — opencode.json permission configuration
 6. **Skeletons** — directory scaffolding (skills, tools, subagents, parallel agents)
-7. **Skills** — search and download skills from Decision Hub
-8. **Review** — summary and create
+7. **Review** — summary and create
 
 ### Navigation
 

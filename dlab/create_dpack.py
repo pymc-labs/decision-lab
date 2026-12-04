@@ -6,7 +6,6 @@ The TUI wizard (CreateDpackApp) is separate and calls generate_dpack().
 """
 
 import functools
-import io
 import json
 import os
 import re
@@ -14,13 +13,11 @@ import shutil
 import tempfile
 import threading
 import time
-import zipfile
 from collections.abc import Callable
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-from dhub.cli.config import build_headers, get_api_url, get_optional_token, raise_for_status
 import httpx
 import yaml
 
@@ -389,117 +386,6 @@ def filter_models(query: str, models: list[str] | None = None) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Decision Hub API helpers
-# ---------------------------------------------------------------------------
-
-def _dhub_headers() -> dict[str, str]:
-    """Build Decision Hub API headers using dhub-cli config."""
-    return build_headers(get_optional_token())
-
-
-def search_skills(query: str, page_size: int = 20) -> list[dict[str, Any]]:
-    """
-    Search the Decision Hub for skills.
-
-    Parameters
-    ----------
-    query : str
-        Search query.
-    page_size : int
-        Maximum results to return.
-
-    Returns
-    -------
-    list[dict[str, Any]]
-        List of skill summaries with keys: org_slug, skill_name,
-        description, safety_rating, download_count, category.
-    """
-    resp: httpx.Response = httpx.get(
-        f"{get_api_url()}/v1/skills",
-        params={"search": query, "page_size": page_size},
-        headers=_dhub_headers(),
-        timeout=15,
-    )
-    raise_for_status(resp)
-    data: Any = resp.json()
-    if isinstance(data, dict) and "items" in data:
-        return data["items"]
-    if isinstance(data, list):
-        return data
-    return []
-
-
-def ask_skills(query: str) -> list[dict[str, Any]]:
-    """
-    Natural-language skill search via Decision Hub /v1/ask endpoint.
-
-    Parameters
-    ----------
-    query : str
-        Natural language query.
-
-    Returns
-    -------
-    list[dict[str, Any]]
-        List of skill references with keys: org_slug, skill_name,
-        description, reason.
-    """
-    resp: httpx.Response = httpx.get(
-        f"{get_api_url()}/v1/ask",
-        params={"q": query},
-        headers=_dhub_headers(),
-        timeout=30,
-    )
-    raise_for_status(resp)
-    data: Any = resp.json()
-    if isinstance(data, dict) and "skills" in data:
-        return data["skills"]
-    if isinstance(data, list):
-        return data
-    return []
-
-
-def download_skill(org: str, name: str, dest: Path) -> Path:
-    """
-    Download a skill from Decision Hub and extract it.
-
-    Parameters
-    ----------
-    org : str
-        Organization slug.
-    name : str
-        Skill name.
-    dest : Path
-        Parent directory to extract into (e.g. opencode/skills/).
-
-    Returns
-    -------
-    Path
-        Path to the extracted skill directory.
-    """
-    resp: httpx.Response = httpx.get(
-        f"{get_api_url()}/v1/skills/{org}/{name}/download",
-        headers=_dhub_headers(),
-        timeout=30,
-        follow_redirects=True,
-    )
-    raise_for_status(resp)
-
-    skill_dir: Path = dest / name
-    skill_dir.mkdir(parents=True, exist_ok=True)
-
-    content_type: str = resp.headers.get("content-type", "")
-    if "zip" in content_type or resp.content[:4] == b"PK\x03\x04":
-        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
-            zf.extractall(skill_dir)
-    else:
-        # Assume it's a single markdown file
-        (skill_dir / "SKILL.md").write_bytes(resp.content)
-
-    return skill_dir
-
-
-# ---------------------------------------------------------------------------
 # File content generators
 # ---------------------------------------------------------------------------
 
@@ -625,12 +511,9 @@ def _build_env_file(config: dict[str, Any]) -> tuple[str, str]:
     pkg_mgr: str = config.get("package_manager", "pip")
     docker_image_name: str = config.get("docker_image_name", f"dlab-{config.get('name', 'dpack')}")
     modal: bool = config.get("modal_integration", False)
-    dhub: bool = config.get("dhub_integration", False)
 
     # Collect pip-only packages
     pip_pkgs: list[str] = []
-    if dhub:
-        pip_pkgs.append("dhub-cli")
     if modal:
         pip_pkgs.append("modal")
 
@@ -1063,11 +946,9 @@ def generate_dpack(
     config.setdefault("agent_description", f"Main orchestrator for {name}")
     config.setdefault("permissions", {})
     config.setdefault("skeletons", {})
-    config.setdefault("selected_skills", [])
     config.setdefault("python_lib", False)
     config.setdefault("python_lib_name", "")
     config.setdefault("modal_integration", False)
-    config.setdefault("dhub_integration", False)
 
     skeletons: dict[str, bool] = config["skeletons"]
 
@@ -1156,24 +1037,6 @@ def generate_dpack(
             example_skill_dir: Path = skills_dir / "example-skill"
             example_skill_dir.mkdir()
             (example_skill_dir / "SKILL.md").write_text(EXAMPLE_SKILL_MD)
-
-        # Decision Hub integration: download dhub-cli skill
-        if config.get("dhub_integration"):
-            _progress("Downloading dhub-cli skill...")
-            skills_dir = opencode_dir / "skills"
-            skills_dir.mkdir(exist_ok=True)
-            download_skill("pymc-labs", "dhub-cli", skills_dir)
-
-        # User-selected skills from Decision Hub
-        selected_skills: list[dict[str, Any]] = config["selected_skills"]
-        if selected_skills:
-            _progress("Downloading skills from Decision Hub...")
-            skills_dir = opencode_dir / "skills"
-            skills_dir.mkdir(exist_ok=True)
-            for skill in selected_skills:
-                org: str = skill["org_slug"]
-                sname: str = skill["skill_name"]
-                download_skill(org, sname, skills_dir)
 
         # .env.example
         env_vars: list[str] = list(get_provider_env_vars(config["default_model"]))
