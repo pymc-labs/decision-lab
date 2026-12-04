@@ -26,7 +26,6 @@ dependencies = [
     "ruamel.yaml>=0.18",
     "textual>=2.0",
     "modal>=0.70",
-    "dhub-cli>=0.10",
     "fastapi>=0.100",
     "uvicorn[standard]>=0.20",
     "typer>=0.25",

@@ -149,7 +149,7 @@ dlab view <work-dir> [--port PORT] [--no-open] [--export FILE]
 - `data/models.json` - Bundled models.dev model list (package data)
 - `timeline.py` - Timeline visualization (parsing delegated to `opencode_logparser.py`)
 - `create_dpack.py` - Programmatic decision-pack generation (used by wizard and skills); model catalog (bundled models.json + TTL-cached background refresh, `refresh_model_cache_if_stale`), pins `opencode_version` at creation (`resolve_latest_opencode_version`)
-- `create_dpack_wizard.py` - TUI wizard for `create-dpack` command (8 screens, Textual-based)
+- `create_dpack_wizard.py` - TUI wizard for `create-dpack` command (7 screens, Textual-based)
 - `create_parallel_agent_wizard.py` - TUI wizard for `create-parallel-agent` command
 - `tui/` - TUI module for `connect` command:
   - `app.py` - Main Textual app

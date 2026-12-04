@@ -30,7 +30,7 @@ decision-lab (`dlab`) is the framework we built to make agents behave like that.
 
 You package everything an agent needs into a **decision-pack**: agent prompts, domain skills, tools, and a locked environment. The agent explores multiple approaches instead of committing to the first one that runs, and consolidates the results into a report.
 
-**Skills** constrain the agent to methodologically sound paths — mandatory diagnostics, preferred model structures, sensible defaults. Browse and install validated data science skills from [Decision Hub](https://github.com/pymc-labs/decision-hub).
+**Skills** constrain the agent to methodologically sound paths — mandatory diagnostics, preferred model structures, sensible defaults.
 
 **Parallel subagents** fan out with different approaches to the same problem (different data prep, different model structures). If results converge across approaches, you have evidence the conclusions are robust. If they diverge, the agent flags the disagreement and identifies what drives it. Supports running compute-heavy tasks on [Modal](https://modal.com).
 
@@ -62,10 +62,11 @@ dlab run --dpack decision-packs/mmm \
 dlab connect ./mmm-run
 ```
 
-Or build your own decision-pack. Ask Claude to scaffold one for you:
+Or build your own decision-pack. Clone this repo and ask Claude to scaffold one for you. Claude Code picks up the skills in [`.claude/skills/`](.claude/skills/) automatically (the `dlab-cli` skill is in [`skills/dlab-cli/`](skills/dlab-cli/) if you want to copy it elsewhere):
 
 ```bash
-dhub install pymc-labs/decision-lab
+git clone https://github.com/pymc-labs/decision-lab
+cd decision-lab
 claude
 # > "Create a decision-pack for time series forecasting with statsforecast"
 ```
@@ -152,7 +153,7 @@ dlab create-dpack              # Interactive wizard to scaffold a new decision-p
 dlab create-parallel-agent     # Wizard to add parallel agent configs to an existing decision-pack
 ```
 
-The decision-pack wizard walks through 8 screens: name, container setup (package manager + base image), features (Decision Hub, Modal, Python library), model selection, permissions, directory skeletons, skill search, and review. Supports conda, pip, uv, and pixi.
+The decision-pack wizard walks through 7 screens: name, container setup (package manager + base image), features (Modal, Python library), model selection, permissions, directory skeletons, and review. Supports conda, pip, uv, and pixi.
 
 
 https://github.com/user-attachments/assets/58c566f6-1d98-4825-aa7a-47dfd93bb2dc
@@ -167,17 +168,6 @@ my-dpack --data ./data --prompt "..."
 ```
 
 Creates a wrapper script in `~/.local/bin/` so you can run a decision-pack by name instead of passing `--dpack` every time.
-
-### Decision Hub integration
-
-decision-packs work with [Decision Hub](https://github.com/pymc-labs/decision-hub) ([hub.decision.ai](https://hub.decision.ai)), a registry of validated skills for data science and AI. Agents can search and install skills from the hub at runtime, giving them access to domain knowledge they weren't originally packaged with.
-
-```bash
-# Install the Decision Hub CLI as a skill in your decision-pack
-dhub install pymc-labs/dhub-cli --agent opencode
-```
-
-The hub has 2,200+ skills from 38 organizations with automated evals that verify skills actually improve agent performance.
 
 ### House figure style
 

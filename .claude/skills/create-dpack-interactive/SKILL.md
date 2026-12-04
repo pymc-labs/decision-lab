@@ -55,7 +55,6 @@ If yes (default), the user must pass `--data` when running. If the agent only ne
 
 ### 5. Optional features — only ask if relevant
 
-- **Decision Hub integration** (default: on) — lets the agent search and install skills from hub.decision.ai at runtime. Usually leave this on unless they have a reason to disable it.
 - **Python library** — creates a `{name}_lib/` package in `docker/`. Ask only if they mention needing custom Python modules. If enabled, the pack must also get a pytest suite in `<pack>/tests/` covering the lib's deterministic logic — `generate_dpack()` does not scaffold it, so create it after generation (reference layout: `decision-packs/mmm/tests/`).
 - **Modal integration** — for serverless cloud compute (MCMC sampling, heavy ML). Ask only if they mention cloud execution, Modal, or heavy compute. Local execution is the default (`DLAB_RUN_MODAL_TOOL_LOCALLY=1`); Modal is opt-in via `.env` (`DLAB_RUN_MODAL_TOOL_LOCALLY=0` + Modal tokens).
 - **Parallel agents** — running multiple agent instances simultaneously. Ask if they mention comparing approaches, ensemble methods, or divide-and-conquer.
@@ -78,7 +77,6 @@ config = {
     "default_model": "<model>",
     "package_manager": "<pip|conda|uv|pixi>",
     "requires_data": True,  # or False
-    "dhub_integration": True,  # Decision Hub
     "skeletons": {
         "skills": True,
         "tools": True,
@@ -139,7 +137,6 @@ Tell the human:
 - conda (best for PyMC/scientific Python)
 - Modal integration for cloud sampling
 - Parallel agents for comparing approaches
-- Decision Hub skills enabled
 
 Let me generate it...
 
@@ -153,7 +150,6 @@ dpack_path = generate_dpack(Path("."), {
     "default_model": "anthropic/claude-opus-4-5",
     "package_manager": "conda",
     "requires_data": True,
-    "dhub_integration": True,
     "modal_integration": True,
     "skeletons": {
         "skills": True,
